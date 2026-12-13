@@ -3,10 +3,16 @@
 
 Usage:
   python3 scripts/build_from_kebiao.py <asset_manifest.jsonl> <library_root> <release_dir>
+  python3 scripts/build_from_kebiao.py --from-catalog
 
 Copies each book into 学段/学科/版本/, splits files over SPLIT_AT bytes into parts
 (the whole file goes to <release_dir> for the GitHub Release), and writes
 catalog.json, SHA256SUMS.txt, .gitignore and README.md.
+
+Books in extra_books.json (other editions readers asked for, added with
+scripts/add_platform_books.py) are kept as they are, each edition on its own row.
+--from-catalog rewrites the index files from catalog.json and extra_books.json
+alone, for when the kebiao library is not at hand.
 """
 import hashlib
 import json
@@ -24,6 +30,7 @@ RELEASE_TAG = 'big-files'
 SPLIT_AT = 95_000_000          # GitHub rejects files over 100 MiB
 PART_SIZE = 90 * 1024 * 1024
 CONTENT_DIRS = ['小学', '初中']
+EXTRA = REPO / 'extra_books.json'
 
 STAGES = {'primary': '小学', 'junior': '初中'}
 GRADES = '一二三四五六七八九'
@@ -105,10 +112,29 @@ def load_books(manifest, live):
             '_status_key': status_of(row),
             '_object': row['object_path'],
             '_asset': f"{row['stage']}-{row['subject_slug']}-g{row['grade']}-{VOLUME_SLUG[row['volume']]}.pdf",
+            '_group': row['subject'],
         })
+    return books
+
+
+def load_extras():
+    """Books outside the kebiao library; each edition gets its own row, e.g. 数学（苏教版）."""
+    if not EXTRA.exists():
+        return []
+    books = []
+    for row in json.loads(EXTRA.read_text(encoding='utf-8')):
+        book = {k: v for k, v in row.items() if k not in ('status_key', 'asset', 'added')}
+        book.update(status=STATUS[row['status_key']], kebiao_url=None, _status_key=row['status_key'],
+                    _object=None, _asset=row['asset'], _added=row['added'],
+                    _group=f"{row['subject']}（{row['edition']}）")
+        books.append(book)
+    return books
+
+
+def sort_books(books):
     rank = {s: i for i, s in enumerate(SUBJECT_ORDER)}
     books.sort(key=lambda b: (b['stage'] != '小学', rank.get(b['subject'], len(rank)), b['subject'],
-                              b['grade'], VOLUME_ORDER[b['volume']]))
+                              b['_group'] != b['subject'], b['_group'], b['grade'], VOLUME_ORDER[b['volume']]))
     return books
 
 
@@ -118,8 +144,10 @@ def place(book, library_root, release_dir, verified):
     `verified` maps path -> sha256 from the previous SHA256SUMS.txt, which is only
     written after every file was checked, so matching sizes there skip re-hashing.
     """
-    src = Path(library_root) / book['_object']
     dest = REPO / book['path']
+    if book['_object'] is None:
+        return place_extra(book, dest)
+    src = Path(library_root) / book['_object']
     dest.parent.mkdir(parents=True, exist_ok=True)
     known = verified.get(nfc(book['path'])) == book['sha256']
 
@@ -148,6 +176,22 @@ def place(book, library_root, release_dir, verified):
     return parts
 
 
+def place_extra(book, dest):
+    """Extra books are already in the repo (add_platform_books.py put them there): check they are whole."""
+    if book['bytes'] <= SPLIT_AT:
+        if not dest.exists() or dest.stat().st_size != book['bytes']:
+            sys.exit(f'extra book missing: {dest}')
+        return [dest]
+    count = -(-book['bytes'] // PART_SIZE)
+    parts = [dest.with_name(f'{dest.name}.part{i}') for i in range(1, count + 1)]
+    if not all(p.exists() for p in parts) or sum(p.stat().st_size for p in parts) != book['bytes']:
+        sys.exit(f'extra book parts missing: {dest}')
+    book['parts'] = [str(p.relative_to(REPO)) for p in parts]
+    book['download_url'] = f"{GITHUB}/releases/download/{RELEASE_TAG}/{book['_asset']}"
+    book['release_asset'] = book['_asset']
+    return parts
+
+
 def link(path):
     return quote(path)
 
@@ -158,11 +202,11 @@ def badge(label, message, color):
     return f'https://img.shields.io/badge/{esc(label)}-{esc(message)}-{color}'
 
 
-def subjects_of(books, stage):
+def groups_of(books, stage):
     out = []
     for b in books:
-        if b['stage'] == stage and b['subject'] not in out:
-            out.append(b['subject'])
+        if b['stage'] == stage and b['_group'] not in out:
+            out.append(b['_group'])
     return out
 
 
@@ -178,9 +222,9 @@ def overview(books):
         out.append(f'**{stage}**\n')
         out.append('| 学科 | ' + ' | '.join(f'{GRADES[g - 1]}年级' for g in grades) + ' |')
         out.append('|---|' + '---|' * len(grades))
-        for subject in subjects_of(books, stage):
-            group = [b for b in books if b['stage'] == stage and b['subject'] == subject]
-            row = [f"[{subject}](#{quote(stage + subject)})"]
+        for name in groups_of(books, stage):
+            group = [b for b in books if b['stage'] == stage and b['_group'] == name]
+            row = [f"[{name}](#{quote(stage + name)})"]
             for g in grades:
                 links = []
                 for b in sorted((b for b in group if b['grade'] == g), key=lambda b: VOLUME_ORDER[b['volume']]):
@@ -212,13 +256,16 @@ def details(books):
     out = []
     for stage in ['小学', '初中']:
         out.append(f'### {stage}\n')
-        for subject in subjects_of(books, stage):
-            group = [b for b in books if b['stage'] == stage and b['subject'] == subject]
+        for name in groups_of(books, stage):
+            group = [b for b in books if b['stage'] == stage and b['_group'] == name]
+            subject = group[0]['subject']
             main = main_edition(group)
+            folder = f"{stage}/{subject}" + (f"/{main}" if name != subject else '')
+            title = f"{stage}{name}" + (f" · {main}" if name == subject else '')
             volumes = sorted({b['volume'] for b in group}, key=VOLUME_ORDER.get)
             # The anchor overview() links to: a hidden <a name> keeps it stable across headings.
-            out.append(f'<a name="{stage}{subject}"></a>\n')
-            out.append(f'#### {stage}{subject} · {main}　<sub>[打开文件夹]({link(stage + "/" + subject)})</sub>\n')
+            out.append(f'<a name="{stage}{name}"></a>\n')
+            out.append(f'#### {title}　<sub>[打开文件夹]({link(folder)})</sub>\n')
             out.append('| 年级 | ' + ' | '.join(volumes) + ' |')
             out.append('|---|' + '---|' * len(volumes))
             for grade in sorted({b['grade'] for b in group}):
@@ -259,10 +306,44 @@ def write_readme(books, snapshot):
     (REPO / 'README.md').write_text(readme, encoding='utf-8')
 
 
+def from_catalog():
+    """Rewrite the index files from catalog.json + extra_books.json (no library needed)."""
+    catalog = json.loads((REPO / 'catalog.json').read_text(encoding='utf-8'))
+    extras = load_extras()
+    extra_paths = {b['path'] for b in extras}
+    key_of = {v: k for k, v in STATUS.items()}
+    books = []
+    for b in catalog['books']:
+        if b['path'] in extra_paths:
+            continue
+        books.append(dict(b, _status_key=key_of[b['status']], _group=b['subject']))
+    for b in extras:
+        place_extra(b, REPO / b['path'])
+    snapshot = max([catalog['snapshot_date']] + [b['_added'] for b in extras])
+    write_index(sort_books(books + extras), snapshot)
+
+
+def write_index(books, snapshot):
+    public = [{k: v for k, v in b.items() if not k.startswith('_')} for b in books]
+    (REPO / 'catalog.json').write_text(
+        json.dumps({'snapshot_date': snapshot, 'books': public}, ensure_ascii=False, indent=1) + '\n',
+        encoding='utf-8')
+    (REPO / 'SHA256SUMS.txt').write_text(''.join(f"{b['sha256']}  {b['path']}\n" for b in books), encoding='utf-8')
+    ignore = ['._*', '.DS_Store', '', '# Whole files rebuilt locally from parts (scripts/merge_parts.py)']
+    ignore += ['/' + b['path'] for b in books if b.get('parts')]
+    (REPO / '.gitignore').write_text('\n'.join(ignore) + '\n', encoding='utf-8')
+    write_readme(books, snapshot)
+    print(f"{len(books)} books; kebiao pages {sum(1 for b in books if b.get('kebiao_url'))}; "
+          f"split {sum(1 for b in books if b.get('parts'))}")
+
+
 def main():
+    if sys.argv[1:] == ['--from-catalog']:
+        return from_catalog()
     manifest, library_root, release_dir = sys.argv[1:4]
     Path(release_dir).mkdir(parents=True, exist_ok=True)
-    books = load_books(manifest, kebiao_editions())
+    extras = load_extras()
+    books = sort_books(load_books(manifest, kebiao_editions()) + extras)
 
     verified = {}
     sums = REPO / 'SHA256SUMS.txt'
@@ -284,19 +365,9 @@ def main():
                 print('removing', p.relative_to(REPO))
                 p.unlink()
 
-    public = [{k: v for k, v in b.items() if not k.startswith('_')} for b in books]
-    snapshot = max(json.loads(l)['ingested_at'] for l in open(manifest, encoding='utf-8'))[:10]
-    (REPO / 'catalog.json').write_text(
-        json.dumps({'snapshot_date': snapshot, 'books': public}, ensure_ascii=False, indent=1) + '\n',
-        encoding='utf-8')
-    sums.write_text(''.join(f"{b['sha256']}  {b['path']}\n" for b in books), encoding='utf-8')
-    ignore = ['._*', '.DS_Store', '', '# Whole files rebuilt locally from parts (scripts/merge_parts.py)']
-    ignore += ['/' + b['path'] for b in books if b.get('parts')]
-    (REPO / '.gitignore').write_text('\n'.join(ignore) + '\n', encoding='utf-8')
-    write_readme(books, snapshot)
-
-    print(f"{len(books)} books; kebiao pages {sum(1 for b in books if b.get('kebiao_url'))}; "
-          f"split {sum(1 for b in books if b.get('parts'))}")
+    snapshot = max([json.loads(l)['ingested_at'][:10] for l in open(manifest, encoding='utf-8')]
+                   + [b['_added'] for b in extras])
+    write_index(books, snapshot)
 
 
 if __name__ == '__main__':

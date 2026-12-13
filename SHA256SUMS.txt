@@ -22,6 +22,18 @@ b5569e8f3eac29fedc3251815a787d547611595b361f63657076bf56984b9a64  小学/数学/
 657e1547074668dbb50f2bf37f13c20f292127be64c26c5334190aa34d06de83  小学/数学/人教版/数学五年级下册·人教版.pdf
 02c91713adf5ed904f099f35aef813fc55ec2455a1e699581012db21da2b2b82  小学/数学/人教版/数学六年级上册·人教版.pdf
 7e0e76e739c7ac65013c7eb9bfad0f7ef632b2d05cc8d5a1d0970c4b93aab18b  小学/数学/人教版/数学六年级下册·人教版.pdf
+ee1c881e838e90fed5660078c52205bece5b25c1eab5f607ffaaa778fe08ef7d  小学/数学/苏教版/数学一年级上册·苏教版.pdf
+daec516a49658b8225a574494d1fb40775299e1a52c9efb1ad9dfdff791d884b  小学/数学/苏教版/数学一年级下册·苏教版.pdf
+ecfb8d377f02aadfc9dfe5fd86aeee7a0c00da0ad12db36dbf0411d89051ffcf  小学/数学/苏教版/数学二年级上册·苏教版.pdf
+d36c854d5b4cabe596978f8431c708650d27308a976628cddccc7c96fe1f7c00  小学/数学/苏教版/数学二年级下册·苏教版.pdf
+c70eb7bec3c667f172c461bbd4faca6fc5dd392f1069f17d0941a8ed03c439d8  小学/数学/苏教版/数学三年级上册·苏教版.pdf
+9864c8110d13d233aba0ff9059c960f01928edd77a9f424869d4092f29d5a907  小学/数学/苏教版/数学三年级下册·苏教版.pdf
+5886b093080d68d3a7cfdaf0ce0ca63218d6d5784791a87cdfed9fbd4a53ff75  小学/数学/苏教版/数学四年级上册·苏教版.pdf
+1e645760738385906aac891d0c3154404ba596b63d67c4d8d7b4212be511d0ed  小学/数学/苏教版/数学四年级下册·苏教版.pdf
+953dac7afe21822838ac66ae6dfdda058b5397c201d5b4b777f1b465ef85a392  小学/数学/苏教版/数学五年级上册·苏教版.pdf
+f01cb2f18248eaf53416cceb32f3d81b95e852d59026a6839ee0b0b697c88e48  小学/数学/苏教版/数学五年级下册·苏教版.pdf
+5c56363188a7403fd6619a8f34ecfc6923cada1ff00ef610e05ff9ac4277e7a9  小学/数学/苏教版/数学六年级上册·苏教版.pdf
+ff50f4afbeeb470b29096b5b7257734b2228860c40f8f10a1fd3a98e5b677e96  小学/数学/苏教版/数学六年级下册·苏教版.pdf
 1ff52c56c22d1f5bb612d4f6e426b2edb49d3bb2282113805fa0357556df683b  小学/英语/人教版 PEP（三年级起点）/英语三年级上册·人教版 PEP（三年级起点）.pdf
 39a5adbf520ce1992bcdfa1730d9cc41ff575d9e796bb940e35d19315205da72  小学/英语/人教版 PEP（三年级起点）/英语三年级下册·人教版 PEP（三年级起点）.pdf
 33689ed0e15e72da7df4ce1a1309dd5d60ce26a59d05f648fcf84160081df235  小学/英语/人教版 PEP（三年级起点）/英语四年级上册·人教版 PEP（三年级起点）.pdf
@@ -54,6 +66,18 @@ edab76556400bea8fbb29031982c5d19d68d22e8e854e8bc2abe90df5cba25c7  小学/科学/
 9b0e94e0d0093d7f7c5509f7e7ba5bdc5015abdafb8cbe6edec5401f94b93a3e  小学/科学/教科版/科学五年级下册·教科版.pdf
 54dbc159cc64c0667d999e1f81a3cb8b288bbb80ae86b0261541060cfbd15cd1  小学/科学/教科版/科学六年级上册·教科版.pdf
 ce6ba26dec826d3d4cb60de17f0daebac755f22f0d3cf423356e6fb821fcfb85  小学/科学/教科版/科学六年级下册·教科版.pdf
+a5014f0badf69c0324daa4d1842d0406695048fe059b4ce1e6959865256a4bbc  小学/科学/苏教版/科学一年级上册·苏教版.pdf
+d5c7277fef35ad421986a8798a84673b039c9d87b0eef6cd514768ac778d8adf  小学/科学/苏教版/科学一年级下册·苏教版.pdf
+b0f3aa8f1bcff985a7fba9255597ad277bf0093d4e4d0c22647f7e6c4c2255ac  小学/科学/苏教版/科学二年级上册·苏教版.pdf
+c81f747c0b71491cb6311dac63ad7d20aeb82cc5d7b12cdd15c04a8386e989cf  小学/科学/苏教版/科学二年级下册·苏教版.pdf
+e95ef20fdefa49574d47aea0583dc84fac7acc5954dfe1e14e9b0cf663759381  小学/科学/苏教版/科学三年级上册·苏教版.pdf
+2f2440a593fae6e18ab1dca772622f9aa9c0a859f38dd3f210c3b290881b1bf3  小学/科学/苏教版/科学三年级下册·苏教版.pdf
+563d05eeca94e5767fb49956fea3fbc3782d9e4c00557644bf8c917f16bd5f92  小学/科学/苏教版/科学四年级上册·苏教版.pdf
+2ff1366cdf5cd01e66b4e95ce8de9f669dc75632b60a855179f5b6c882b492d7  小学/科学/苏教版/科学四年级下册·苏教版.pdf
+123d37cd5d3da533a592d8ac89baf31a3a4775cc3201077a642fb11d19cc807f  小学/科学/苏教版/科学五年级上册·苏教版.pdf
+ad90627b54f3369b7253ef2730aed9f2f949d5aeb4fc575eb2eeceaa1f52a6e3  小学/科学/苏教版/科学五年级下册·苏教版.pdf
+68cc055e42c3afed8f1ee8f0676422f74e970224b242dce192f1436c3e329371  小学/科学/苏教版/科学六年级上册·苏教版.pdf
+ed38f3ed06ea538e76e2bb2d57afc9bd74fea359c4d92d996be1779a6d303aca  小学/科学/苏教版/科学六年级下册·苏教版.pdf
 1e1cefc4eaed8d950359b58bb46100aa6225c369c7fcd71de3fdd9955533c828  小学/体育与健康/人教版（2022课标学生用书）/体育与健康一年级全一册·人教版（2022课标学生用书）.pdf
 1d97a1906419588c5c053702f633a13141abc5eaa70a12e67c2efc4bae4a7a10  小学/体育与健康/人教版（2022课标学生用书）/体育与健康二年级全一册·人教版（2022课标学生用书）.pdf
 a1818e44f716d331a7d00b6fe9f0c6bc4b42ff35eb131217aa932f6a9b48ab26  小学/体育与健康/人教版（2022课标学生用书）/体育与健康三年级全一册·人教版（2022课标学生用书）.pdf
@@ -107,6 +131,12 @@ dcffa797953407f732c9b25416798e5608c3b163116566e6d70089a406b0d973  初中/英语/
 a5119d0def19b26a642c76637a7f896c52313461983feb3d0e491c9062ae0efa  初中/道德与法治/统编版/道德与法治八年级下册·统编版.pdf
 c7fc5351e9e13b2385b92624e7a12703f93b35e50fac85535a599a1840fe3801  初中/道德与法治/统编版/道德与法治九年级上册·统编版.pdf
 32ca7ee1e252cb0b80135235f67a8914beeaa14b7406e096740c8078793208b8  初中/道德与法治/统编版/道德与法治九年级下册·统编版.pdf
+f2bc5dda85f8800157cad2bc7e74cfddf104f6a6c09328caf0bc5d70d082c183  初中/科学/浙教版/科学七年级上册·浙教版.pdf
+0051b16c8a5907cf21908a0264fcbb6a76005d554e3d2ce1970c807598ec42cb  初中/科学/浙教版/科学七年级下册·浙教版.pdf
+d82e449cd0d3c2c79e43cfb48b51672480567ec2b33aa2272fb5de118aaf03a9  初中/科学/浙教版/科学八年级上册·浙教版.pdf
+85285bc4bb62aa4a800137d9cbeeb88a4fe3f24582ed3d0d6aa7baa8c0da25f1  初中/科学/浙教版/科学八年级下册·浙教版.pdf
+26361584debb1ba18f8dce5fe7c77c681494fa660bc9726affbecbd49b2a6005  初中/科学/浙教版/科学九年级上册·浙教版.pdf
+94647839e22e48f885425ae2d377e8f8abd2cf1753c26fee908c439aea68e8d7  初中/科学/浙教版/科学九年级下册·浙教版.pdf
 72413be9091e13dce2e4e1e8aecb1933bbda548efa64ef5453d4d2f26f3eb8f3  初中/历史/统编版/历史七年级上册·统编版.pdf
 cb41f952e9fdd6796b3a122c4a41ce17d38b2d0a09689fa7d6870bdd7a44fb01  初中/历史/统编版/历史七年级下册·统编版.pdf
 c39754670f25f722fcecb887003248953cfdd32745b87df4e236b944683fbcaf  初中/历史/统编版/历史八年级上册·统编版.pdf
@@ -130,6 +160,10 @@ d6d86ca7b3578d337ec9d1a893c8bf395cbbdb1817d7253a246ae2c2e77f7df5  初中/化学/
 95b1f99ce80148dd502382d53a00d226f1ae7642ddfadfb9bb10b0ac744421fe  初中/生物学/人教版/生物学七年级下册·人教版.pdf
 07ce23e5bfcead742420b6acc3685fd3a4fead77fb7522ff3f389b57469a3e41  初中/生物学/人教版/生物学八年级上册·人教版.pdf
 b28d2274552d3a8a1b182bae1a6f6891914c93d9b8d3af2f67d0eaf43867d938  初中/生物学/人教版/生物学八年级下册·人教版.pdf
+2b85011b984dda1d349f920a0d51b74b4b51ef016775329f6b9bec19db5a3f0d  初中/生物学/苏教版/生物学七年级上册·苏教版.pdf
+c4569d212def94ae4cecbfc555d556877399d518a6f78c4a6f36a9b53989b4a0  初中/生物学/苏教版/生物学七年级下册·苏教版.pdf
+d80ae4faa4b5905105afbbc56323bab8bf16ac7f0bf61a31d78920a98589125f  初中/生物学/苏教版/生物学八年级上册·苏教版.pdf
+2eb1cee5cc4bba69625e3ccaf600d7205148ec0004a0a5f54f9610bdc9088535  初中/生物学/苏教版/生物学八年级下册·苏教版.pdf
 cde6da9542abc7444e13688bbe8169efd1beb9631049be67c989743a1555f2c6  初中/体育与健康/人教版/体育与健康七年级全一册·人教版.pdf
 46e15ee95f140bea27775f1b11557f04eca3f0d7f1bbe164ccf43b29c7495ce2  初中/体育与健康/人教版/体育与健康八年级全一册·人教版.pdf
 c56b04d1d6c03f0a73de9ab582e1334edba32085bc3c66480a3cc5b896f082bd  初中/体育与健康/人教版/体育与健康九年级全一册·人教版.pdf

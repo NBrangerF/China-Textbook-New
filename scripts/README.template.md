@@ -74,7 +74,7 @@
 
 ## 详细目录
 
-每科先收了一个版本。想要别的版本，[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我。✅ 是修订版，⏳ 是现行版。「课标对应」打开这本书在 kebiao.org 上的页面，「平台原页」打开它在国家中小学智慧教育平台上的原页。
+每科先收了一个版本，另外按大家的要求加了苏教版（小学数学、小学科学、初中生物学）和浙教版初中科学，排在同科后面，自成一行。想要别的版本，[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我。✅ 是修订版，⏳ 是现行版。「课标对应」打开这本书在 kebiao.org 上的页面，「平台原页」打开它在国家中小学智慧教育平台上的原页。
 
 {{DETAILS}}
 
@@ -101,7 +101,7 @@ python3 scripts/check_updates.py
 
 ## 一起完善
 
-- 发现错版、缺页、链接打不开，或者想要北师大、苏教、沪教、青岛这些版本，[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我。
+- 发现错版、缺页、链接打不开，或者想要北师大、沪教、青岛这些版本，[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我。
 - 觉得有用，点个 ⭐ Star，能让更多老师和家长找到这里。
 
 ## 来源与版权
