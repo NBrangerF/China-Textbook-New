@@ -4,24 +4,29 @@
 Usage:
   python3 scripts/build_from_kebiao.py <asset_manifest.jsonl> <library_root> <release_dir>
   python3 scripts/build_from_kebiao.py --from-catalog
+  python3 scripts/build_from_kebiao.py --index-only
 
 Copies each book into 学段/学科/版本/, splits files over SPLIT_AT bytes into parts
 (the whole file goes to <release_dir> for the GitHub Release), and writes
-catalog.json, SHA256SUMS.txt, .gitignore and README.md.
+catalog.json, SHA256SUMS.txt, .gitignore, README.md and a README.md in every
+folder under 小学/ and 初中/ (those are generated too: edit the templates in scripts/).
 
 Books in extra_books.json (other editions readers asked for, added with
 scripts/add_platform_books.py) are kept as they are, each edition on its own row.
 --from-catalog rewrites the index files from catalog.json and extra_books.json
 alone, for when the kebiao library is not at hand.
+--index-only rewrites only the READMEs from catalog.json as it stands (no PDFs
+needed), for a change to the templates or to how the pages are laid out.
 """
 import hashlib
 import json
+import posixpath
+import re
 import shutil
 import sys
 import unicodedata
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
 GITHUB = 'https://github.com/NBrangerF/China-Textbook-New'
@@ -31,9 +36,12 @@ SPLIT_AT = 95_000_000          # GitHub rejects files over 100 MiB
 PART_SIZE = 90 * 1024 * 1024
 CONTENT_DIRS = ['小学', '初中']
 EXTRA = REPO / 'extra_books.json'
+BOOK_FILE = re.compile(r'\.pdf(\.part\d+)?$')
 
 STAGES = {'primary': '小学', 'junior': '初中'}
 GRADES = '一二三四五六七八九'
+STAGE_GRADES = {'小学': range(1, 7), '初中': range(7, 10)}
+STAGE_LABEL = {'小学': '一至六年级', '初中': '七至九年级'}
 SUBJECT_ORDER = ['语文', '数学', '英语', '道德与法治', '科学', '历史', '地理', '地理图册',
                  '物理', '化学', '生物学', '体育与健康', '音乐', '美术']
 VOLUME_ORDER = {'上册': 0, '下册': 1, '全一册': 2}
@@ -192,14 +200,21 @@ def place_extra(book, dest):
     return parts
 
 
-def link(path):
-    return quote(path)
+def esc(path):
+    """A repo path as a Markdown link target: GitHub takes Chinese as is, so only
+    escape what would end or break the link (% first, so it is not escaped twice)."""
+    for char, code in (('%', '%25'), (' ', '%20'), ('(', '%28'), (')', '%29'), ('#', '%23'), ('?', '%3F')):
+        path = path.replace(char, code)
+    return path
 
 
-def badge(label, message, color):
-    def esc(s):
-        return quote(str(s).replace('-', '--').replace('_', '__').replace(' ', '_'))
-    return f'https://img.shields.io/badge/{esc(label)}-{esc(message)}-{color}'
+def rel(path, page_dir):
+    """Link from the README in page_dir ('' = repo root) to a repo path."""
+    return esc(posixpath.relpath(path, page_dir or '.'))
+
+
+def href(book, page_dir):
+    return book.get('download_url') or rel(book['path'], page_dir)
 
 
 def groups_of(books, stage):
@@ -210,78 +225,81 @@ def groups_of(books, stage):
     return out
 
 
+def subjects_of(books, stage):
+    return list(dict.fromkeys(b['subject'] for b in books if b['stage'] == stage))
+
+
 def main_edition(group):
     editions = [b['edition'] for b in group]
     return max(dict.fromkeys(editions), key=editions.count)
 
 
-def overview(books):
-    """学科 × 年级 grid: one screen to find any book."""
+def subject_index(books, page_dir, stages=('小学', '初中')):
+    """One line per stage: each subject links to its folder page."""
+    lines = []
+    for stage in stages:
+        links = ' · '.join(f"[{s}]({rel(f'{stage}/{s}', page_dir)})" for s in subjects_of(books, stage))
+        lines.append(f'{stage}：{links}' if len(stages) > 1 else links)
+    return '<br>\n'.join(lines)
+
+
+def grade_jump(stages=('小学', '初中')):
+    grades = [g for stage in stages for g in STAGE_GRADES[stage]]
+    return ' · '.join(f'[{GRADES[g - 1]}](#{GRADES[g - 1]}年级)' for g in grades)
+
+
+def grade_tables(books, page_dir, stages=('小学', '初中'), level=3):
+    """One small table per grade (学科 | 册): fits a phone screen, every book one tap away."""
     out = []
-    for stage, grades in (('小学', range(1, 7)), ('初中', range(7, 10))):
-        out.append(f'**{stage}**\n')
-        out.append('| 学科 | ' + ' | '.join(f'{GRADES[g - 1]}年级' for g in grades) + ' |')
-        out.append('|---|' + '---|' * len(grades))
-        for name in groups_of(books, stage):
-            group = [b for b in books if b['stage'] == stage and b['_group'] == name]
-            row = [f"[{name}](#{quote(stage + name)})"]
-            for g in grades:
-                links = []
-                for b in sorted((b for b in group if b['grade'] == g), key=lambda b: VOLUME_ORDER[b['volume']]):
-                    href = b.get('download_url') or link(b['path'])
-                    mark = '' if b['_status_key'] == 'new' else '⏳'
-                    links.append(f"[{VOLUME_SHORT[b['volume']]}]({href}){mark}")
-                row.append(' · '.join(links) or '')
-            out.append('| ' + ' | '.join(row) + ' |')
-        out.append('')
+    for stage in stages:
+        for g in STAGE_GRADES[stage]:
+            out.append(f"{'#' * level} {GRADES[g - 1]}年级\n")
+            out.append('| 学科 | 册 |')
+            out.append('|---|---|')
+            for name in groups_of(books, stage):
+                hit = sorted((b for b in books if b['stage'] == stage and b['_group'] == name and b['grade'] == g),
+                             key=lambda b: VOLUME_ORDER[b['volume']])
+                if hit:
+                    links = ' · '.join(f"{'⏳ ' if b['_status_key'] != 'new' else ''}[{b['volume']}]({href(b, page_dir)})"
+                                       for b in hit)
+                    folder = rel(f"{stage}/{hit[0]['subject']}", page_dir)
+                    out.append(f'| [{name}]({folder}) | {links} |')
+            out.append('')
     return '\n'.join(out)
 
 
-def cell(book, main):
-    href = book.get('download_url') or link(book['path'])
-    text = f"{MARK[book['_status_key']]} [{book['volume']}]({href}) · {book['pages']} 页 · {book['bytes'] / 1e6:.0f} MB"
+def book_row(book, main, page_dir):
+    """One book per row, two columns, so the subject page fits a phone screen."""
+    info = f"{MARK[book['_status_key']]} {book['pages']} 页 · {book['bytes'] / 1e6:.0f} MB"
+    if book.get('download_url'):
+        info += ' · 整本下载'
     if book['edition'] != main:
-        text += f"<br><sub>{book['edition']}</sub>"
+        info += f"<br><sub>{book['edition']}</sub>"
     extra = []
     if book.get('kebiao_url'):
         extra.append(f"[课标对应]({book['kebiao_url']})")
     if book.get('platform_url'):
         extra.append(f"[平台原页]({book['platform_url']})")
     if extra:
-        text += '<br>' + ' · '.join(extra)
-    return text
+        info += '<br>' + ' · '.join(extra)
+    name = f"{GRADES[book['grade'] - 1]}年级{book['volume']}"
+    return f"| [{name}]({href(book, page_dir)}) | {info} |"
 
 
-def details(books):
-    out = []
-    for stage in ['小学', '初中']:
-        out.append(f'### {stage}\n')
-        for name in groups_of(books, stage):
-            group = [b for b in books if b['stage'] == stage and b['_group'] == name]
-            subject = group[0]['subject']
-            main = main_edition(group)
-            folder = f"{stage}/{subject}" + (f"/{main}" if name != subject else '')
-            title = f"{stage}{name}" + (f" · {main}" if name == subject else '')
-            volumes = sorted({b['volume'] for b in group}, key=VOLUME_ORDER.get)
-            # The anchor overview() links to: a hidden <a name> keeps it stable across headings.
-            out.append(f'<a name="{stage}{name}"></a>\n')
-            out.append(f'#### {title}　<sub>[打开文件夹]({link(folder)})</sub>\n')
-            out.append('| 年级 | ' + ' | '.join(volumes) + ' |')
-            out.append('|---|' + '---|' * len(volumes))
-            for grade in sorted({b['grade'] for b in group}):
-                row = [f'{GRADES[grade - 1]}年级']
-                for v in volumes:
-                    hit = [b for b in group if b['grade'] == grade and b['volume'] == v]
-                    row.append(cell(hit[0], main) if hit else '—')
-                out.append('| ' + ' | '.join(row) + ' |')
-            out.append('')
-    return '\n'.join(out)
+def book_table(group, page_dir):
+    main = main_edition(group)
+    rows = sorted(group, key=lambda b: (b['grade'], VOLUME_ORDER[b['volume']]))
+    return '\n'.join(['| 册 | 状态 · 页数 · 大小 · 链接 |', '|---|---|'] + [book_row(b, main, page_dir) for b in rows])
 
 
-def write_readme(books, snapshot):
+def old_anchors(books):
+    """The old README linked each subject as #小学语文 etc.; keep those links landing somewhere."""
+    return '\n'.join(f'<a name="{stage}{name}"></a>' for stage in ('小学', '初中') for name in groups_of(books, stage))
+
+
+def counts(books):
     count = {k: sum(1 for b in books if b['_status_key'] == k) for k in MARK}
-    values = {
-        'DATE': snapshot,
+    return {
         'TOTAL': len(books),
         'NEW': count['new'],
         'CURRENT': count['current'],
@@ -291,19 +309,85 @@ def write_readme(books, snapshot):
         'PLATFORM': sum(1 for b in books if b.get('platform_md5')),
         'LEGACY': sum(1 for b in books if not b.get('platform_md5')),
         'KEBIAO_COUNT': sum(1 for b in books if b.get('kebiao_url')),
-        'BADGE_TOTAL': badge('教材', f'{len(books)} 本', '2f4f4f'),
-        'BADGE_NEW': badge('2022 课标修订版', f"{count['new']} 本", 'c9a227'),
-        'BADGE_DATE': badge('更新', snapshot, '555555'),
-        'BADGE_KEBIAO': badge('配套网站', 'kebiao.org', '1f2937'),
-        'OVERVIEW': overview(books),
-        'DETAILS': details(books),
+        'NO_KEBIAO': sum(1 for b in books if not b.get('kebiao_url')),
     }
-    readme = (REPO / 'scripts' / 'README.template.md').read_text(encoding='utf-8')
+
+
+def fill(template, values):
+    text = (REPO / 'scripts' / template).read_text(encoding='utf-8')
     for key, value in values.items():
-        readme = readme.replace('{{' + key + '}}', str(value))
-    if '{{' in readme:
-        sys.exit('unfilled placeholder in README template')
-    (REPO / 'README.md').write_text(readme, encoding='utf-8')
+        text = text.replace('{{' + key + '}}', str(value))
+    if '{{' in text:
+        sys.exit(f'unfilled placeholder in {template}')
+    return text
+
+
+def write_readme(books, snapshot):
+    values = dict(counts(books), DATE=snapshot,
+                  SUBJECT_INDEX=subject_index(books, ''),
+                  GRADE_JUMP=grade_jump(),
+                  GRADE_TABLES=grade_tables(books, ''),
+                  OLD_ANCHORS=old_anchors(books))
+    (REPO / 'README.md').write_text(fill('README.template.md', values), encoding='utf-8')
+
+
+def folder_pages(books, snapshot):
+    """{repo-relative README path: text} for every folder under 小学/ and 初中/."""
+    pages = {}
+    base = dict(counts(books), DATE=snapshot)
+    for stage in ('小学', '初中'):
+        sb = [b for b in books if b['stage'] == stage]
+        pages[f'{stage}/README.md'] = fill('stage.template.md', dict(
+            base, STAGE=stage, STAGE_GRADES=STAGE_LABEL[stage],
+            STAGE_TOTAL=len(sb),
+            STAGE_KEBIAO=sum(1 for b in sb if b.get('kebiao_url')),
+            SUBJECT_INDEX=subject_index(books, stage, stages=(stage,)),
+            GRADE_JUMP=grade_jump(stages=(stage,)),
+            GRADE_TABLES=grade_tables(books, stage, stages=(stage,), level=2)))
+
+        for subject in subjects_of(books, stage):
+            folder = f'{stage}/{subject}'
+            group_names = [n for n in groups_of(books, stage) if n == subject or n.startswith(subject + '（')]
+            sections = []
+            for name in group_names:
+                group = [b for b in books if b['stage'] == stage and b['_group'] == name]
+                title = f'{name} · {main_edition(group)}' if name == subject else name
+                sections.append(f'## {title}\n\n{book_table(group, folder)}\n')
+            sub = [b for b in books if b['stage'] == stage and b['subject'] == subject]
+            pages[f'{folder}/README.md'] = fill('subject.template.md', dict(
+                base, STAGE=stage, SUBJECT=subject, SUBJECT_TOTAL=len(sub),
+                SUBJECT_KEBIAO=sum(1 for b in sub if b.get('kebiao_url')),
+                SECTIONS='\n'.join(sections)))
+
+        for folder in dict.fromkeys(posixpath.dirname(b['path']) for b in sb):
+            eb = [b for b in books if posixpath.dirname(b['path']) == folder]
+            linked = sum(1 for b in eb if b.get('kebiao_url'))
+            lines = [f"# {stage}{eb[0]['subject']} · {eb[0]['edition']}", '',
+                     f'这里有 {len(eb)} 本。点文件名打开，再点右上角的下载按钮。'
+                     f'每本的页数、大小{"和课标对应" if linked else ""}，见[{eb[0]["subject"]}书单](..)。']
+            if linked:
+                lines += ['', f'{"这几本" if linked == len(eb) else f"其中 {linked} 本"}可以在 '
+                              f'[kebiao.org](https://www.kebiao.org/textbooks) 在线翻原书，看每一课对应哪几条课标。']
+            if any(b.get('parts') for b in eb):
+                names = '、'.join(f"{GRADES[b['grade'] - 1]}年级{b['volume']}" for b in eb if b.get('parts'))
+                lines += ['', f'{names}超过 95 MB，在这里拆成了 `.part1`、`.part2`…… '
+                              f'[书单](..)里的链接下载的是整本，不用自己拼。']
+            pages[f'{folder}/README.md'] = '\n'.join(lines) + '\n'
+    return pages
+
+
+def write_folder_readmes(books, snapshot):
+    """Folder READMEs are the generator's: rewrite them all, remove ones for folders that left."""
+    pages = folder_pages(books, snapshot)
+    for d in CONTENT_DIRS:
+        for p in (REPO / d).rglob('README.md'):
+            if nfc(p.relative_to(REPO)) not in {nfc(k) for k in pages}:
+                print('removing', p.relative_to(REPO))
+                p.unlink()
+    for path, text in pages.items():
+        (REPO / path).parent.mkdir(parents=True, exist_ok=True)
+        (REPO / path).write_text(text, encoding='utf-8')
+    return [REPO / p for p in pages]
 
 
 def from_catalog():
@@ -323,6 +407,19 @@ def from_catalog():
     write_index(sort_books(books + extras), snapshot)
 
 
+def index_only():
+    """Rewrite README.md and the folder READMEs from catalog.json alone (no PDFs needed)."""
+    catalog = json.loads((REPO / 'catalog.json').read_text(encoding='utf-8'))
+    group_of = {b['path']: b['_group'] for b in load_extras()}
+    key_of = {v: k for k, v in STATUS.items()}
+    books = [dict(b, _status_key=key_of[b['status']], _group=group_of.get(b['path'], b['subject']))
+             for b in catalog['books']]
+    books = sort_books(books)
+    write_readme(books, catalog['snapshot_date'])
+    write_folder_readmes(books, catalog['snapshot_date'])
+    print(f'{len(books)} books; READMEs rewritten')
+
+
 def write_index(books, snapshot):
     public = [{k: v for k, v in b.items() if not k.startswith('_')} for b in books]
     (REPO / 'catalog.json').write_text(
@@ -333,13 +430,29 @@ def write_index(books, snapshot):
     ignore += ['/' + b['path'] for b in books if b.get('parts')]
     (REPO / '.gitignore').write_text('\n'.join(ignore) + '\n', encoding='utf-8')
     write_readme(books, snapshot)
+    write_folder_readmes(books, snapshot)
     print(f"{len(books)} books; kebiao pages {sum(1 for b in books if b.get('kebiao_url'))}; "
           f"split {sum(1 for b in books if b.get('parts'))}")
+
+
+def remove_stale_books(owned):
+    """Remove books that left the library (e.g. replaced by a new printing): only
+    PDFs and their parts, so the folder READMEs and anything else in these folders
+    stay. Compare NFC forms: the drive may hand names back decomposed."""
+    keep = {nfc(p) for p in owned}
+    for d in CONTENT_DIRS:
+        for p in (REPO / d).rglob('*'):
+            if (p.is_file() and not p.name.startswith('._') and BOOK_FILE.search(p.name)
+                    and nfc(p) not in keep):
+                print('removing', p.relative_to(REPO))
+                p.unlink()
 
 
 def main():
     if sys.argv[1:] == ['--from-catalog']:
         return from_catalog()
+    if sys.argv[1:] == ['--index-only']:
+        return index_only()
     manifest, library_root, release_dir = sys.argv[1:4]
     Path(release_dir).mkdir(parents=True, exist_ok=True)
     extras = load_extras()
@@ -356,15 +469,7 @@ def main():
     for b in books:
         owned.update(place(b, library_root, release_dir, verified))
 
-    # Remove books that left the library (e.g. replaced by a new printing).
-    # Compare NFC forms: the drive may hand names back decomposed.
-    keep = {nfc(p) for p in owned}
-    for d in CONTENT_DIRS:
-        for p in (REPO / d).rglob('*'):
-            if p.is_file() and not p.name.startswith('._') and nfc(p) not in keep:
-                print('removing', p.relative_to(REPO))
-                p.unlink()
-
+    remove_stale_books(owned)
     snapshot = max([json.loads(l)['ingested_at'][:10] for l in open(manifest, encoding='utf-8')]
                    + [b['_added'] for b in extras])
     write_index(books, snapshot)
