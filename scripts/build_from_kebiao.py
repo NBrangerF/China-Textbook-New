@@ -331,6 +331,21 @@ def write_readme(books, snapshot):
     (REPO / 'README.md').write_text(fill('README.template.md', values), encoding='utf-8')
 
 
+def link_note(sub):
+    """What the 课标对应 / 平台原页 links on a subject page are, said only as far as they exist."""
+    linked = sum(1 for b in sub if b.get('kebiao_url'))
+    if linked:
+        note = ('「课标对应」打开这本书在 [kebiao.org](https://www.kebiao.org) 上的页面：'
+                '每一课在教哪几条课标，也能在线翻原书。')
+        if linked < len(sub):
+            note += f'这一科有 {linked} 本有这个页面。'
+    else:
+        note = '这一科的书在 [kebiao.org](https://www.kebiao.org) 上暂时还没有页面。'
+    if any(b.get('platform_url') for b in sub):
+        note += '「平台原页」打开它在国家中小学智慧教育平台上的原页。'
+    return note
+
+
 def folder_pages(books, snapshot):
     """{repo-relative README path: text} for every folder under 小学/ and 初中/."""
     pages = {}
@@ -356,8 +371,7 @@ def folder_pages(books, snapshot):
             sub = [b for b in books if b['stage'] == stage and b['subject'] == subject]
             pages[f'{folder}/README.md'] = fill('subject.template.md', dict(
                 base, STAGE=stage, SUBJECT=subject, SUBJECT_TOTAL=len(sub),
-                SUBJECT_KEBIAO=sum(1 for b in sub if b.get('kebiao_url')),
-                SECTIONS='\n'.join(sections)))
+                LINK_NOTE=link_note(sub), SECTIONS='\n'.join(sections)))
 
         for folder in dict.fromkeys(posixpath.dirname(b['path']) for b in sb):
             eb = [b for b in books if posixpath.dirname(b['path']) == folder]
