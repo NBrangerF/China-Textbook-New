@@ -24,4 +24,4 @@
 
 ---
 
-[← 初中全部学科](..) · [回到全部教材](../..) · 想要别的版本？[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) · 目录更新于 2026-12-13
+[← 初中全部学科](..) · [回到全部教材](../..) · 想要别的版本？[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) · 目录更新于 2026-12-21

@@ -1,6 +1,6 @@
 # 小学数学教材 PDF
 
-这里有 24 本。点册名打开这本书，再点右上角的下载按钮；标着「整本下载」的超过 95 MB，点了直接下载整本。✅ 是 2022 课标修订版，⏳ 是现行版（平台还没出修订版，或者平台不提供，比如地理图册）。
+这里有 48 本。点册名打开这本书，再点右上角的下载按钮；标着「整本下载」的超过 95 MB，点了直接下载整本。✅ 是 2022 课标修订版，⏳ 是现行版（平台还没出修订版，或者平台不提供，比如地理图册）。
 
 「课标对应」打开这本书在 [kebiao.org](https://www.kebiao.org) 上的页面：每一课在教哪几条课标，也能在线翻原书。这一科有 12 本有这个页面。「平台原页」打开它在国家中小学智慧教育平台上的原页。
 
@@ -21,6 +21,40 @@
 | [六年级上册](人教版/数学六年级上册·人教版.pdf) | ✅ 126 页 · 22 MB<br>[课标对应](https://www.kebiao.org/textbooks/ed_1ba8117dec0624e11c0e) · [平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=845136d4-e27b-4e7e-b9a9-00cadf4f9e20&catalogType=tchMaterial&subCatalog=dzjc) |
 | [六年级下册](人教版/数学六年级下册·人教版.pdf) | ⏳ 122 页 · 13 MB<br>[课标对应](https://www.kebiao.org/textbooks/ed_10296c173573f69db498) |
 
+## 数学（北京版）
+
+| 册 | 状态 · 页数 · 大小 · 链接 |
+|---|---|
+| [一年级上册](https://github.com/NBrangerF/China-Textbook-New/releases/download/big-files/primary-math-bj-g1-1.pdf) | ✅ 108 页 · 115 MB · 整本下载<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=7b435b01-7a16-4b72-8b38-653fe9eb94ae&catalogType=tchMaterial&subCatalog=dzjc) |
+| [一年级下册](北京版/数学一年级下册·北京版.pdf) | ✅ 117 页 · 27 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=fcb591d2-ba58-4e82-80db-c104da90e275&catalogType=tchMaterial&subCatalog=dzjc) |
+| [二年级上册](https://github.com/NBrangerF/China-Textbook-New/releases/download/big-files/primary-math-bj-g2-1.pdf) | ✅ 107 页 · 202 MB · 整本下载<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=d2295f31-7938-4be3-87ea-d052ec77341b&catalogType=tchMaterial&subCatalog=dzjc) |
+| [二年级下册](北京版/数学二年级下册·北京版.pdf) | ✅ 109 页 · 24 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=b70ca861-8b08-4f0f-8fd8-aee11c42727f&catalogType=tchMaterial&subCatalog=dzjc) |
+| [三年级上册](北京版/数学三年级上册·北京版.pdf) | ✅ 103 页 · 27 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=09bc5d13-3b26-4448-a0ba-d95ea8b893a8&catalogType=tchMaterial&subCatalog=dzjc) |
+| [三年级下册](北京版/数学三年级下册·北京版.pdf) | ✅ 107 页 · 83 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=18d9a56e-8dfe-4770-b058-2350d303a20b&catalogType=tchMaterial&subCatalog=dzjc) |
+| [四年级上册](https://github.com/NBrangerF/China-Textbook-New/releases/download/big-files/primary-math-bj-g4-1.pdf) | ✅ 114 页 · 99 MB · 整本下载<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=65f743d1-40c4-4654-8fc9-7ae458c841cb&catalogType=tchMaterial&subCatalog=dzjc) |
+| [四年级下册](北京版/数学四年级下册·北京版.pdf) | ⏳ 100 页 · 11 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=b033e40e-3e39-4ea6-91e0-b5b267fa6e25&catalogType=tchMaterial&subCatalog=dzjc) |
+| [五年级上册](https://github.com/NBrangerF/China-Textbook-New/releases/download/big-files/primary-math-bj-g5-1.pdf) | ✅ 125 页 · 114 MB · 整本下载<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9a5120d1-ce55-4649-a01b-030d1dcc38d6&catalogType=tchMaterial&subCatalog=dzjc) |
+| [五年级下册](北京版/数学五年级下册·北京版.pdf) | ⏳ 118 页 · 18 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=5514a06c-772f-4923-92f5-738c6ab01afb&catalogType=tchMaterial&subCatalog=dzjc) |
+| [六年级上册](北京版/数学六年级上册·北京版.pdf) | ✅ 115 页 · 29 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=a19ce1ec-8cf9-4b30-b0cf-8fe05b561e3e&catalogType=tchMaterial&subCatalog=dzjc) |
+| [六年级下册](北京版/数学六年级下册·北京版.pdf) | ⏳ 109 页 · 18 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=876be786-adea-4f7e-9245-beb1774b84b6&catalogType=tchMaterial&subCatalog=dzjc) |
+
+## 数学（北师大版）
+
+| 册 | 状态 · 页数 · 大小 · 链接 |
+|---|---|
+| [一年级上册](北师大版/数学一年级上册·北师大版.pdf) | ✅ 94 页 · 36 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=e9a3cef0-a95c-4ad6-93c2-eb0aaadc8891&catalogType=tchMaterial&subCatalog=dzjc) |
+| [一年级下册](北师大版/数学一年级下册·北师大版.pdf) | ✅ 104 页 · 34 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=83939ed0-3a79-417b-b3b5-17e12c280263&catalogType=tchMaterial&subCatalog=dzjc) |
+| [二年级上册](北师大版/数学二年级上册·北师大版.pdf) | ✅ 118 页 · 25 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=958f88db-49ad-45d3-aa3f-e7245e8e6650&catalogType=tchMaterial&subCatalog=dzjc) |
+| [二年级下册](北师大版/数学二年级下册·北师大版.pdf) | ✅ 105 页 · 40 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=874c5b49-2843-4a5f-9a43-9b870c73fb61&catalogType=tchMaterial&subCatalog=dzjc) |
+| [三年级上册](北师大版/数学三年级上册·北师大版.pdf) | ✅ 122 页 · 22 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=66e175c4-e1a7-4d09-b9d3-36865b91ff39&catalogType=tchMaterial&subCatalog=dzjc) |
+| [三年级下册](北师大版/数学三年级下册·北师大版.pdf) | ✅ 109 页 · 40 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=83ac3d84-ba3a-4672-ac43-09dbc81c4769&catalogType=tchMaterial&subCatalog=dzjc) |
+| [四年级上册](北师大版/数学四年级上册·北师大版.pdf) | ✅ 121 页 · 25 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=ed7a0403-f6d3-47f1-8680-7a5faefe70a8&catalogType=tchMaterial&subCatalog=dzjc) |
+| [四年级下册](北师大版/数学四年级下册·北师大版.pdf) | ⏳ 117 页 · 53 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=9fbeead2-f321-48ee-a184-d2d5ea15c5d1&catalogType=tchMaterial&subCatalog=dzjc) |
+| [五年级上册](北师大版/数学五年级上册·北师大版.pdf) | ✅ 134 页 · 30 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=760cbab5-6fe6-4037-8826-d78727f7f39f&catalogType=tchMaterial&subCatalog=dzjc) |
+| [五年级下册](北师大版/数学五年级下册·北师大版.pdf) | ⏳ 111 页 · 40 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=0cfca9aa-6235-4213-aa84-906d7ea67b0a&catalogType=tchMaterial&subCatalog=dzjc) |
+| [六年级上册](北师大版/数学六年级上册·北师大版.pdf) | ✅ 130 页 · 17 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=45fe27cf-8cb3-4670-8397-a482731412fc&catalogType=tchMaterial&subCatalog=dzjc) |
+| [六年级下册](北师大版/数学六年级下册·北师大版.pdf) | ⏳ 119 页 · 61 MB<br>[平台原页](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=d346ef5a-9c46-40c0-ad12-069479115825&catalogType=tchMaterial&subCatalog=dzjc) |
+
 ## 数学（苏教版）
 
 | 册 | 状态 · 页数 · 大小 · 链接 |
@@ -40,4 +74,4 @@
 
 ---
 
-[← 小学全部学科](..) · [回到全部教材](../..) · 想要别的版本？[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) · 目录更新于 2026-12-13
+[← 小学全部学科](..) · [回到全部教材](../..) · 想要别的版本？[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) · 目录更新于 2026-12-21

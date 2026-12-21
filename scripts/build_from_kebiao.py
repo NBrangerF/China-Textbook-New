@@ -40,7 +40,6 @@ BOOK_FILE = re.compile(r'\.pdf(\.part\d+)?$')
 
 STAGES = {'primary': '小学', 'junior': '初中'}
 GRADES = '一二三四五六七八九'
-STAGE_GRADES = {'小学': range(1, 7), '初中': range(7, 10)}
 STAGE_LABEL = {'小学': '一至六年级', '初中': '七至九年级'}
 SUBJECT_ORDER = ['语文', '数学', '英语', '道德与法治', '科学', '历史', '地理', '地理图册',
                  '物理', '化学', '生物学', '体育与健康', '音乐', '美术']
@@ -132,9 +131,10 @@ def load_extras():
     books = []
     for row in json.loads(EXTRA.read_text(encoding='utf-8')):
         book = {k: v for k, v in row.items() if k not in ('status_key', 'asset', 'added')}
+        label = row['edition'].replace('（五四学制）', '·五四学制')
         book.update(status=STATUS[row['status_key']], kebiao_url=None, _status_key=row['status_key'],
                     _object=None, _asset=row['asset'], _added=row['added'],
-                    _group=f"{row['subject']}（{row['edition']}）")
+                    _group=f"{row['subject']}（{label}）")
         books.append(book)
     return books
 
@@ -243,19 +243,24 @@ def subject_index(books, page_dir, stages=('小学', '初中')):
     return '<br>\n'.join(lines)
 
 
-def grade_jump(stages=('小学', '初中')):
-    grades = [g for stage in stages for g in STAGE_GRADES[stage]]
+def listed_grades(books, stages):
+    # A six-year primary school and a four-year junior school can both have grade 6.
+    return sorted({b['grade'] for b in books if b['stage'] in stages})
+
+
+def grade_jump(books, stages=('小学', '初中')):
+    grades = listed_grades(books, stages)
     return ' · '.join(f'[{GRADES[g - 1]}](#{GRADES[g - 1]}年级)' for g in grades)
 
 
 def grade_tables(books, page_dir, stages=('小学', '初中'), level=3):
     """One small table per grade (学科 | 册): fits a phone screen, every book one tap away."""
     out = []
-    for stage in stages:
-        for g in STAGE_GRADES[stage]:
-            out.append(f"{'#' * level} {GRADES[g - 1]}年级\n")
-            out.append('| 学科 | 册 |')
-            out.append('|---|---|')
+    for g in listed_grades(books, stages):
+        out.append(f"{'#' * level} {GRADES[g - 1]}年级\n")
+        out.append('| 学科 | 册 |')
+        out.append('|---|---|')
+        for stage in stages:
             for name in groups_of(books, stage):
                 hit = sorted((b for b in books if b['stage'] == stage and b['_group'] == name and b['grade'] == g),
                              key=lambda b: VOLUME_ORDER[b['volume']])
@@ -264,7 +269,7 @@ def grade_tables(books, page_dir, stages=('小学', '初中'), level=3):
                                        for b in hit)
                     folder = rel(f"{stage}/{hit[0]['subject']}", page_dir)
                     out.append(f'| [{name}]({folder}) | {links} |')
-            out.append('')
+        out.append('')
     return '\n'.join(out)
 
 
@@ -325,7 +330,7 @@ def fill(template, values):
 def write_readme(books, snapshot):
     values = dict(counts(books), DATE=snapshot,
                   SUBJECT_INDEX=subject_index(books, ''),
-                  GRADE_JUMP=grade_jump(),
+                  GRADE_JUMP=grade_jump(books),
                   GRADE_TABLES=grade_tables(books, ''),
                   OLD_ANCHORS=old_anchors(books))
     (REPO / 'README.md').write_text(fill('README.template.md', values), encoding='utf-8')
@@ -353,11 +358,11 @@ def folder_pages(books, snapshot):
     for stage in ('小学', '初中'):
         sb = [b for b in books if b['stage'] == stage]
         pages[f'{stage}/README.md'] = fill('stage.template.md', dict(
-            base, STAGE=stage, STAGE_GRADES=STAGE_LABEL[stage],
+            base, STAGE=stage, STAGE_GRADES=('六至九年级，含五四学制' if stage == '初中' and 6 in listed_grades(sb, (stage,)) else STAGE_LABEL[stage]),
             STAGE_TOTAL=len(sb),
             STAGE_KEBIAO=sum(1 for b in sb if b.get('kebiao_url')),
             SUBJECT_INDEX=subject_index(books, stage, stages=(stage,)),
-            GRADE_JUMP=grade_jump(stages=(stage,)),
+            GRADE_JUMP=grade_jump(books, stages=(stage,)),
             GRADE_TABLES=grade_tables(books, stage, stages=(stage,), level=2)))
 
         for subject in subjects_of(books, stage):

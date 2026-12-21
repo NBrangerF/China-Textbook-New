@@ -12,7 +12,7 @@
 
 我在维护课标工具 [kebiao.org](https://www.kebiao.org)，顺手把[国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial)上的新版教材整理了出来，每本都标清是不是修订版：
 
-- ✅ **2022 课标修订版**（{{NEW}} 本）：取自国家平台，和平台上的文件一模一样。
+- ✅ **2022 课标修订版**（{{NEW}} 本）：已与国家平台原件核对，文件校验值一致。
 - ⏳ **现行版**（{{CURRENT}} 本）：平台还没出修订版，多是四到六年级和九年级的下册。新版一出就换。
 - ⏳ **地理图册**（{{ATLAS}} 本）：平台不提供，用的是现有版本。
 
@@ -81,7 +81,7 @@ sha256sum -c --ignore-missing SHA256SUMS.txt      # Linux，只核对已经下�
 [TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook) 帮过很多人，kebiao 早先的教材也有不少来自那里。只是它的义务教育部分很久没更新了：小学语文、数学停在 2024 年 6 月，初中语文、数学停在 2023 年 3 月。这里只管一至九年级，换成了最新版：
 
 - **新**：{{NEW}} 本已是 2022 课标修订版，平台一出新版就换。
-- **标得清**：每本都写明是修订版还是现行版、从哪来。{{PLATFORM}} 本直接取自国家平台，和平台文件一模一样，附平台原页；{{LEGACY}} 本平台暂时没有新版或不提供，沿用 ChinaTextbook 的现行版。
+- **标得清**：每本都写明是修订版还是现行版、从哪来。{{PLATFORM}} 本与国家平台文件校验一致，附平台原页；{{LEGACY}} 本平台暂时没有新版或不提供，沿用 ChinaTextbook 的现行版。
 - **连着课标**：{{KEBIAO_COUNT}} 本链到 kebiao.org，能看每一课对应的课标。
 
 ## 详细目录
@@ -119,7 +119,7 @@ sha256sum -c --ignore-missing SHA256SUMS.txt      # Linux，只核对已经下�
 Textbook PDFs for China's compulsory education (grades 1–9), sorted by grade and subject. Since autumn 2024 these books have been switching to new editions revised for the 2022 curriculum standards; this repo collects the new ones.
 
 - {{TOTAL}} PDFs, {{NEW}} of them already revised (✅). The rest (⏳) are current printings: {{CURRENT}} not yet revised on the platform (they will be swapped when it is), and {{ATLAS}} atlases the platform does not offer.
-- {{PLATFORM}} come straight from the official [National Smart Education Platform](https://basic.smartedu.cn/tchMaterial), byte-identical to its files; the other {{LEGACY}} are marked with their source.
+- {{PLATFORM}} match the file checksums published by the [National Smart Education Platform](https://basic.smartedu.cn/tchMaterial); the other {{LEGACY}} are marked with their source.
 - {{KEBIAO_COUNT}} of them have a page on [kebiao.org](https://www.kebiao.org), which maps each lesson to the curriculum points it teaches and lets you read the book online.
 
-Browse by folder: [小学 (grades 1–6)](小学) · [初中 (grades 7–9)](初中)
+Browse by folder: [小学 (grades 1–6)](小学) · [初中 (grades 7–9, plus grade 6 in the four-year program)](初中)

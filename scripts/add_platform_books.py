@@ -28,7 +28,7 @@ STAGES = {'小学': 'primary', '初中': 'junior'}
 SUBJECT_SLUG = {'语文': 'chinese', '数学': 'math', '英语': 'english', '科学': 'science', '物理': 'physics',
                 '化学': 'chemistry', '生物学': 'biology', '地理': 'geography', '历史': 'history'}
 EDITION_SLUG = {'苏教版': 'sj', '浙教版': 'zj', '苏科版': 'sk', '译林版': 'yl', '北师大版': 'bsd',
-                '沪教版': 'hj', '青岛版': 'qd', '冀教版': 'jj', '湘教版': 'xj'}
+                '北京版': 'bj', '沪教版': 'hj', '沪教版（五四学制）': 'hj54', '青岛版': 'qd', '冀教版': 'jj', '湘教版': 'xj'}
 REVISED = '根据2022年版课程标准修订'
 
 
@@ -54,6 +54,22 @@ def md5_ok(path, want):
     return False
 
 
+def pdf_page_count(src, pdf):
+    """Accept qpdf warnings only when the reported page count matches the platform."""
+    result = subprocess.run(['qpdf', '--show-npages', str(src)], capture_output=True, text=True)
+    props = pdf.get('custom_properties') or {}
+    expected = next((item['value'] for item in props.get('requirements', [])
+                     if item.get('name') == 'pagesize'), None)
+    if result.returncode != 3 or expected is None:
+        result.check_returncode()
+    pages = int(result.stdout.strip())
+    if pages < 1 or (expected is not None and pages != int(expected)):
+        sys.exit(f'page count does not match the platform file: {src}')
+    if result.returncode == 3:
+        print(result.stderr.strip(), file=sys.stderr)
+    return pages
+
+
 def main():
     download_dir, release_dir, ids = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
     release_dir.mkdir(parents=True, exist_ok=True)
@@ -68,7 +84,10 @@ def main():
         src = download_dir / f'{pid}.pdf'
         if src.stat().st_size != int(pdf['ti_size']) or not md5_ok(src, pdf['ti_md5']):
             sys.exit(f'does not match the platform file: {src}')
+        pages = pdf_page_count(src, pdf)
         stage, subject, edition = tags['zxxxd'], tags['zxxxk'], tags['zxxbb']
+        if stage in ('初中（五•四学制）', '初中（五·四学制）') and edition == '沪教版':
+            stage, edition = '初中', '沪教版（五四学制）'
         grade, volume = GRADES.index(tags['zxxnj'][0]) + 1, tags['zxxcc']
         path = f"{stage}/{subject}/{edition}/{subject}{tags['zxxnj']}{volume}·{edition}.pdf"
         dest = REPO / path
@@ -82,8 +101,6 @@ def main():
             with open(src, 'rb') as f:
                 for i in range(1, -(-size // PART_SIZE) + 1):
                     dest.with_name(f'{dest.name}.part{i}').write_bytes(f.read(PART_SIZE))
-        pages = int(subprocess.run(['qpdf', '--show-npages', str(src)], capture_output=True, text=True,
-                                   check=True).stdout)
         row = {'path': path, 'stage': stage, 'subject': subject, 'grade': grade, 'volume': volume,
                'edition': edition, 'status_key': 'new' if REVISED in d['title'] else 'current',
                'pages': pages, 'bytes': size, 'sha256': sha256_of(src), 'platform_md5': pdf['ti_md5'],
