@@ -253,29 +253,79 @@ def grade_jump(books, stages=('小学', '初中')):
     return ' · '.join(f'[{GRADES[g - 1]}](#{GRADES[g - 1]}年级)' for g in grades)
 
 
+def edition_label(edition):
+    return edition.replace('（2022课标学生用书）', '')
+
+
+def group_anchor(name):
+    return '版本-' + re.sub(r'[（）、·， ]', '', name)
+
+
+def version_index(books):
+    rows = []
+    for stage in CONTENT_DIRS:
+        for subject in subjects_of(books, stage):
+            sub = [b for b in books if b['stage'] == stage and b['subject'] == subject]
+            names = groups_of(sub, stage)
+            if len(names) > 1:
+                links = []
+                for name in names:
+                    group = [b for b in sub if b['_group'] == name]
+                    label = edition_label(main_edition(group))
+                    links.append(f'[{label}]({stage}/{subject}/README.md#{group_anchor(name)})')
+                rows.append(f"- **{stage}{subject}**　" + ' · '.join(links))
+    return '\n'.join(rows)
+
+
 def grade_tables(books, page_dir, stages=('小学', '初中'), level=3):
-    """One small table per grade (学科 | 册): fits a phone screen, every book one tap away."""
+    # Standalone grade pages include one standards link per volume when available.
+    marks = ({'new': '', 'current': '（现行）', 'atlas': '（图册）'} if level
+             else {'new': '', 'current': '·现行', 'atlas': ''})
+    separator = ' · ' if level else '<br>'
     out = []
     for g in listed_grades(books, stages):
-        out.append(f"{'#' * level} {GRADES[g - 1]}年级\n")
-        out.append('| 学科 | 册 |')
-        out.append('|---|---|')
+        if level:
+            out.append(f"{'#' * level} {GRADES[g - 1]}年级\n")
+        out.extend(['| 学科与版本 | 册次 |' if level else '| 学科与版本 | 教材与课标 |', '|---|---|'])
         for stage in stages:
             for name in groups_of(books, stage):
                 hit = sorted((b for b in books if b['stage'] == stage and b['_group'] == name and b['grade'] == g),
                              key=lambda b: VOLUME_ORDER[b['volume']])
-                if hit:
-                    links = ' · '.join(f"{'⏳ ' if b['_status_key'] != 'new' else ''}[{b['volume']}]({href(b, page_dir)})"
-                                       for b in hit)
-                    folder = rel(f"{stage}/{hit[0]['subject']}", page_dir)
-                    out.append(f'| [{name}]({folder}) | {links} |')
-        out.append('')
+                for edition in dict.fromkeys(b['edition'] for b in hit):
+                    group = [b for b in hit if b['edition'] == edition]
+                    subject = group[0]['subject']
+                    target = rel(f"{stage}/{subject}/README.md", page_dir) + '#' + group_anchor(name)
+                    label = f"{subject} · {edition_label(edition)}"
+                    if not level:
+                        label = label.replace('（', '<br>（', 1)
+                    links = []
+                    for b in group:
+                        suffix = marks[b['_status_key']]
+                        arrow = '↓ ' if b.get('download_url') else ''
+                        link = f"[{arrow}{b['volume']}{suffix}]({href(b, page_dir)})"
+                        if not level and b.get('kebiao_url'):
+                            link += f"　[课标]({b['kebiao_url']}/standards)"
+                        if len(hit) == 1 and b['volume'] != '全一册':
+                            link += '（仅此册）' if level else '<br><sub>仅收此册</sub>'
+                        links.append(link)
+                    out.append(f"| [{label}]({target}) | {separator.join(links)} |")
+        if level:
+            out.extend(['', '[返回年级导航](#年级导航)', ''])
     return '\n'.join(out)
 
 
+def short_source(book):
+    return book['source'].split('（')[0]
+
+
+def source_counts(books):
+    sources = [short_source(b) for b in books]
+    return '、'.join(f'{s} {sources.count(s)} 册' for s in dict.fromkeys(sources))
+
+
 def book_row(book, main, page_dir):
-    """One book per row, two columns, so the subject page fits a phone screen."""
-    info = f"{MARK[book['_status_key']]} {book['pages']} 页 · {book['bytes'] / 1e6:.0f} MB"
+    status = {'new': '2022 课标修订版', 'current': '现行版', 'atlas': '配套图册'}[book['_status_key']]
+    info = f"{status} · {book['pages']} 页 · {book['bytes'] / 1e6:.0f} MB"
     if book.get('download_url'):
         info += ' · 整本下载'
     if book['edition'] != main:
@@ -283,6 +333,8 @@ def book_row(book, main, page_dir):
     extra = []
     if book.get('kebiao_url'):
         extra.append(f"[课标对应]({book['kebiao_url']})")
+    if short_source(book) != '国家中小学智慧教育平台':
+        extra.append('来源 ' + short_source(book))
     if book.get('platform_url'):
         extra.append(f"[平台原页]({book['platform_url']})")
     if extra:
@@ -327,28 +379,102 @@ def fill(template, values):
     return text
 
 
+def grade_grid(books):
+    """Preserve grade anchors and keep the grades in natural reading order."""
+    grades = listed_grades(books, CONTENT_DIRS)
+    out = ['<table>']
+    for n in (1, 4, 7):
+        out.append('<tr>')
+        if n == 1:
+            out.append('<th rowspan="2" width="130" align="center"><a href="小学">小学</a></th>')
+        if n == 7:
+            out.append('<th width="130" align="center"><a href="初中">初中</a></th>')
+        for g in range(n, n + 3):
+            name = GRADES[g-1] + '年级'
+            link = f'<a href="docs/grades/{g}.md">{name}</a>' if g in grades else '—'
+            out.append(f'<td align="center" width="246"><a name="{name}"></a>{link}</td>')
+        out.append('</tr>')
+    return '\n'.join(out + ['</table>'])
+
+
+def latest_changes(books, previous, snapshot):
+    """Match the same edition, grade and volume. Metadata edits are not new books."""
+    def key(b):
+        return tuple(b[k] for k in ('stage', 'subject', 'edition', 'grade', 'volume'))
+
+    old = {key(b): b for b in previous}
+    added = [b for b in books if key(b) not in old]
+    revised = [b for b in books if key(b) in old and old[key(b)]['status'] == STATUS['current']
+               and b['status'] == STATUS['new']]
+    if not added and not revised:
+        return None
+    return dict(date=snapshot, added=len(added), revised=len(revised),
+                editions=sorted({b['edition'] for b in added + revised}))
+
+
+def recent_note(books):
+    # Before the first catalog rebuild the existing edition list supplies dated additions.
+    change_file = REPO / 'docs' / 'latest-changes.json'
+    if change_file.exists():
+        change = json.loads(change_file.read_text(encoding='utf-8'))
+    else:
+        paths = {b['path'] for b in books}
+        extras = [b for b in load_extras() if b['path'] in paths]
+        if not extras:
+            return ''
+        date = max(b['_added'] for b in extras)
+        change = latest_changes([b for b in extras if b['_added'] == date], [], date)
+    actions = []
+    if change['added']:
+        actions.append(f"新增 {change['added']} 册")
+    if change['revised']:
+        actions.append(f"{change['revised']} 册换成修订版")
+    labels = change['editions']
+    editions = '、'.join(labels[:4]) + ('等' if len(labels) > 4 else '')
+    return f"**{change['date']}**　{'，'.join(actions)} · {editions}"
+
+
 def write_readme(books, snapshot):
     values = dict(counts(books), DATE=snapshot,
                   SUBJECT_INDEX=subject_index(books, ''),
-                  GRADE_JUMP=grade_jump(books),
-                  GRADE_TABLES=grade_tables(books, ''),
-                  OLD_ANCHORS=old_anchors(books))
+                  GRADE_GRID=grade_grid(books), RECENT_NOTE=recent_note(books),
+                  OLD_ANCHORS=old_anchors(books), VERSION_INDEX=version_index(books),
+                  SOURCE_COUNTS=source_counts(books))
     (REPO / 'README.md').write_text(fill('README.template.md', values), encoding='utf-8')
 
 
+def grade_pages(books, snapshot):
+    pages = {}
+    grades = listed_grades(books, CONTENT_DIRS)
+    for g in grades:
+        group = [b for b in books if b['grade'] == g]
+        nav = ' · '.join(f'**{GRADES[n-1]}**' if n == g else f'[{GRADES[n-1]}]({n}.md)' for n in grades)
+        notes = []
+        if len({b['stage'] for b in group}) > 1:
+            notes.append('含五四学制沪教版数学。')
+        if any(b['_status_key'] == 'current' for b in group):
+            notes.append('「现行」表示暂未收录修订版。')
+        if any(b['_status_key'] == 'atlas' for b in group):
+            notes.append('地理图册为配套资料。')
+        notes.append('其余教材按 2022 年版课标修订。' if any(b['_status_key'] != 'new' for b in group) else '本页教材均按 2022 年版课标修订。')
+        pages[f'docs/grades/{g}.md'] = fill('grade.template.md', dict(
+            GRADE=GRADES[g-1], TOTAL=len(group), DATE=snapshot, NAV=nav, NOTES=''.join(notes),
+            TABLE=grade_tables(group, 'docs/grades', level=0)))
+    return pages
+
+
 def link_note(sub):
-    """What the 课标对应 / 平台原页 links on a subject page are, said only as far as they exist."""
+    notes = []
     linked = sum(1 for b in sub if b.get('kebiao_url'))
     if linked:
-        note = ('「课标对应」打开这本书在 [kebiao.org](https://www.kebiao.org) 上的页面：'
-                '每一课在教哪几条课标，也能在线翻原书。')
-        if linked < len(sub):
-            note += f'这一科有 {linked} 本有这个页面。'
-    else:
-        note = '这一科的书在 [kebiao.org](https://www.kebiao.org) 上暂时还没有页面。'
+        notes.append(f'{linked} 册可点「课标对应」在线翻书。')
     if any(b.get('platform_url') for b in sub):
-        note += '「平台原页」打开它在国家中小学智慧教育平台上的原页。'
-    return note
+        notes.append('「平台原页」指向国家中小学智慧教育平台。文件如取自其他网站，会另注来源。')
+    if any(b['_status_key'] == 'current' for b in sub):
+        notes.append('「现行版」表示整理时平台尚未提供对应修订版。')
+    if any(b['_status_key'] == 'atlas' for b in sub):
+        notes.append('配套图册由其他项目收录，国家平台未提供。')
+    return ''.join(notes)
 
 
 def folder_pages(books, snapshot):
@@ -369,13 +495,17 @@ def folder_pages(books, snapshot):
             folder = f'{stage}/{subject}'
             group_names = [n for n in groups_of(books, stage) if n == subject or n.startswith(subject + '（')]
             sections = []
+            jumps = []
             for name in group_names:
                 group = [b for b in books if b['stage'] == stage and b['_group'] == name]
                 title = f'{name} · {main_edition(group)}' if name == subject else name
-                sections.append(f'## {title}\n\n{book_table(group, folder)}\n')
+                anchor = group_anchor(name)
+                jumps.append(f'[{edition_label(main_edition(group))}](#{anchor})')
+                sections.append(f'<a name="{anchor}"></a>\n\n## {title}\n\n{book_table(group, folder)}\n')
             sub = [b for b in books if b['stage'] == stage and b['subject'] == subject]
             pages[f'{folder}/README.md'] = fill('subject.template.md', dict(
                 base, STAGE=stage, SUBJECT=subject, SUBJECT_TOTAL=len(sub),
+                EDITION_JUMP=('**按版本找**　' + ' · '.join(jumps) + '\n\n' if len(jumps) > 1 else ''),
                 LINK_NOTE=link_note(sub), SECTIONS='\n'.join(sections)))
 
         for folder in dict.fromkeys(posixpath.dirname(b['path']) for b in sb):
@@ -398,6 +528,7 @@ def folder_pages(books, snapshot):
 def write_folder_readmes(books, snapshot):
     """Folder READMEs are the generator's: rewrite them all, remove ones for folders that left."""
     pages = folder_pages(books, snapshot)
+    pages.update(grade_pages(books, snapshot))
     for d in CONTENT_DIRS:
         for p in (REPO / d).rglob('README.md'):
             if nfc(p.relative_to(REPO)) not in {nfc(k) for k in pages}:
@@ -440,6 +571,14 @@ def index_only():
 
 
 def write_index(books, snapshot):
+    catalog_file = REPO / 'catalog.json'
+    if catalog_file.exists():
+        previous = json.loads(catalog_file.read_text(encoding='utf-8'))['books']
+        change = latest_changes(books, previous, snapshot)
+        if change:
+            change_file = REPO / 'docs' / 'latest-changes.json'
+            change_file.parent.mkdir(exist_ok=True)
+            change_file.write_text(json.dumps(change, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     public = [{k: v for k, v in b.items() if not k.startswith('_')} for b in books]
     (REPO / 'catalog.json').write_text(
         json.dumps({'snapshot_date': snapshot, 'books': public}, ensure_ascii=False, indent=1) + '\n',

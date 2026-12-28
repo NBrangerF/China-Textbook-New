@@ -1,125 +1,140 @@
-<div align="center">
+<p align="center">
+  <img src="docs/textbooks.webp" width="100%" alt="中小学教材库 · China Textbook New">
+</p>
 
-# 一至九年级教材 PDF
+**{{TOTAL}} 册 PDF**，{{NEW}} 册按 2022 课标修订
 
-**China Textbook New** · 新版教材按年级、学科排好，点开就能下载
+[在线阅读](https://www.kebiao.org/textbooks) · [查课标](#逐课查课标) · [求书纠错](#一起完善) · [English](#english)
 
-**{{TOTAL}}** 本 · 其中 **{{NEW}}** 本是 2022 课标修订版 · 目录更新于 {{DATE}}
+<a name="快速找书"></a>
+<a name="年级导航"></a>
 
-[找书](#快速找书) · [去 kebiao.org 查课标](https://www.kebiao.org) · [想要别的版本](https://github.com/NBrangerF/China-Textbook-New/issues) · [English](#english)
+## 按年级下载教材
 
-</div>
+{{GRADE_GRID}}
 
-我在维护课标工具 [kebiao.org](https://www.kebiao.org)，顺手把[国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial)上的新版教材整理了出来，每本都标清是不是修订版：
+{{RECENT_NOTE}}
 
-- ✅ **2022 课标修订版**（{{NEW}} 本）：已与国家平台原件核对，文件校验值一致。
-- ⏳ **现行版**（{{CURRENT}} 本）：平台还没出修订版，多是四到六年级和九年级的下册。新版一出就换。
-- ⏳ **地理图册**（{{ATLAS}} 本）：平台不提供，用的是现有版本。
-
-## 快速找书
-
-> **下载慢？** 其中 {{KEBIAO_COUNT}} 本可以在 [kebiao.org](https://www.kebiao.org/textbooks) 在线翻原书，还能看每一课对应哪几条课标。
-
-点册名打开这本书，再点右上角的下载按钮。超过 95 MB 的 {{SPLIT_COUNT}} 本，点了直接下载整本。
-
-**按学科**　每本的页数、大小，以及课标对应、平台原页（有的话），都在学科页里<br>
-{{SUBJECT_INDEX}}
-
-**按年级**　{{GRADE_JUMP}}
-
-{{GRADE_TABLES}}
-
-## 不只是下载：用 kebiao.org 备课
-
-[kebiao.org](https://www.kebiao.org) 用的就是这套教材。打开一本书，比如人教版数学七年级上册：
-
-- **这一课在教哪几条课标**：逐课标出「主要在教」和「也涉及」的课标要点，附课文原话和页码，整本能导出成 Word。这一步是 AI 做的，人工核对还在进行，发现不对的地方欢迎告诉我。
-- **从一课开始备课**：AI 照着课标，帮你起一份教案草稿。
-- **在线翻原书**：点目录里的任何一课，直接翻到那一页，不用下载。
-
-[![kebiao.org 上的一本书：左边是每一课，右边是它教的课标要点](docs/kebiao-book-page.png)](https://www.kebiao.org/textbooks/ed_006d5ed61c055eb63857)
-
-<sub>上图是 kebiao.org 上的人教版数学七年级上册。金线连着这一课主要在教的课标要点，虚线是也涉及的。</sub>
-
-{{KEBIAO_COUNT}} 本在 kebiao.org 上有自己的页面，在学科页里点「课标对应」就能过去；另外 {{NO_KEBIAO}} 本暂时还没有。
-
-## 怎么下载
-
-- **一本**：点册名打开，再点右上角的下载按钮。
-- **大文件**：GitHub 不收超过 100 MB 的文件，所以超过 95 MB 的 {{SPLIT_COUNT}} 本在仓库里拆成了几段（`.pdf.part1`、`.pdf.part2`……）。书单里的链接下载的是放在 [Release](https://github.com/NBrangerF/China-Textbook-New/releases/tag/big-files) 里的整本，不用自己拼。
-- **一整科**：用 git 只拿要用的学科，见下面。
+<a name="详细目录"></a>
+<a name="按学科和版本找"></a>
+<a name="按学科找书"></a>
+{{OLD_ANCHORS}}
 
 <details>
-<summary>用 git 下载、拼合分段、校验文件</summary>
+<summary><b>按学科和版本找书</b></summary>
 
-只要某几科，不用把整个仓库拉下来：
+{{SUBJECT_INDEX}}
+
+{{VERSION_INDEX}}
+
+</details>
+
+<a name="在线阅读与备课"></a>
+<a name="不只是下载用-kebiaoorg-备课"></a>
+<a name="逐课查课标"></a>
+
+## 这节课对应哪条课标？
+
+以七年级数学「绝对值」为例，学生既要会求一个数的绝对值，也要能借助数轴理解它的含义。[课标原文 · 第 57 页](https://www.kebiao.org/standards/MA-S4-NA-01#MA-S4-NA-01.2)
+
+[![人教版七年级数学上册，PDF 第 20 页「绝对值」与课标要点的对应关系](docs/lesson.png)](https://www.kebiao.org/textbooks/ed_006d5ed61c055eb63857)
+
+**[查看七年级数学上册的课标对照表 →](https://www.kebiao.org/textbooks/ed_006d5ed61c055eb63857/standards)**
+
+**{{KEBIAO_COUNT}} 册**已关联 [kebiao.org](https://www.kebiao.org/textbooks)。点册名旁的「课标」即可逐课查看。
+
+<a name="一起完善"></a>
+
+## 没找到你用的版本？
+
+[有读者想找北师大版小学数学](https://github.com/NBrangerF/China-Textbook-New/issues/6)，我就把一到六年级的 [12 册](小学/数学/README.md#版本-数学北师大版)补齐了。你也可以留下年级、学科、版本和册次。
+
+**[提交求书请求](https://github.com/NBrangerF/China-Textbook-New/issues/new?title=%E6%B1%82%E4%B9%A6%20%C2%B7%20&body=%E5%B9%B4%E7%BA%A7%E3%80%81%E5%AD%A6%E7%A7%91%E3%80%81%E7%89%88%E6%9C%AC%E3%80%81%E5%86%8C%E6%AC%A1%EF%BC%9A%0A%0A%E4%B8%BB%E7%BC%96%E3%80%81%E5%AD%A6%E5%88%B6%E6%88%96%E5%9B%BD%E5%AE%B6%E5%B9%B3%E5%8F%B0%E9%93%BE%E6%8E%A5%EF%BC%88%E9%80%89%E5%A1%AB%EF%BC%89%EF%BC%9A%0A)** · [查看已有请求](https://github.com/NBrangerF/China-Textbook-New/issues?q=is%3Aissue) · [反馈错版或缺页](https://github.com/NBrangerF/China-Textbook-New/issues/new?title=%E7%BA%A0%E9%94%99%20%C2%B7%20&body=%E4%B9%A6%E5%90%8D%E5%8F%8A%E7%89%88%E6%9C%AC%EF%BC%9A%0A%E4%B9%A6%E5%8D%95%E9%93%BE%E6%8E%A5%EF%BC%9A%0A%E9%97%AE%E9%A2%98%E6%88%96%E9%A1%B5%E7%A0%81%EF%BC%9A%0A)
+
+---
+
+<a name="怎么下载"></a>
+
+<details>
+<summary><b>下载一本、一整科或全部教材</b></summary>
+
+点年级书单里的册名打开 PDF 文件页，再点下载按钮。标有 ↓ 的 {{SPLIT_COUNT}} 册大文件会直接下载 [Release](https://github.com/NBrangerF/China-Textbook-New/releases/tag/big-files) 中的整本 PDF，无需自己拼接。
+
+例如，只取小学和初中数学。请保留 `scripts` 目录，合并脚本就在里面。
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/NBrangerF/China-Textbook-New.git
 cd China-Textbook-New
-git sparse-checkout set 小学/数学 初中/数学
+git sparse-checkout set scripts 小学/数学 初中/数学
+python3 scripts/merge_parts.py
 ```
 
-全都要：`git clone https://github.com/NBrangerF/China-Textbook-New.git`，大约 {{SIZE_GB}} GB。
-
-克隆下来的分段，运行 `python3 scripts/merge_parts.py` 就能拼好并校验。想手动拼也行：
-
-- macOS / Linux：`cat 书名.pdf.part* > 书名.pdf`
-- Windows：`copy /b 书名.pdf.part1+书名.pdf.part2 书名.pdf`（有几段就按顺序列几段）
-
-用 `SHA256SUMS.txt` 核对文件是否完整、没被改过（拆分的书要先拼好）：
+如果需要全部教材，在新目录中改用以下命令。整本 PDF 合计约 {{SIZE_GB}} GB，分段文件和 Git 历史另占空间。
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt                   # macOS
-sha256sum -c --ignore-missing SHA256SUMS.txt      # Linux，只核对已经下载的
+git clone https://github.com/NBrangerF/China-Textbook-New.git
+cd China-Textbook-New
+python3 scripts/merge_parts.py
+```
+
+脚本会写入同名 PDF 并校验合并结果。请先备份同名文件。手动合并时请按分段编号顺序拼接。
+
+在仓库根目录核对 [SHA256SUMS.txt](SHA256SUMS.txt)，分段文件需先合并。
+
+```bash
+shasum -a 256 -c SHA256SUMS.txt                 # macOS，完整目录
+sha256sum -c --ignore-missing SHA256SUMS.txt    # Linux，只检查已有文件
 ```
 
 </details>
 
-## 和 ChinaTextbook 有什么不同
+<a name="和-chinatextbook-有什么不同"></a>
 
-[TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook) 帮过很多人，kebiao 早先的教材也有不少来自那里。只是它的义务教育部分很久没更新了：小学语文、数学停在 2024 年 6 月，初中语文、数学停在 2023 年 3 月。这里只管一至九年级，换成了最新版：
-
-- **新**：{{NEW}} 本已是 2022 课标修订版，平台一出新版就换。
-- **标得清**：每本都写明是修订版还是现行版、从哪来。{{PLATFORM}} 本与国家平台文件校验一致，附平台原页；{{LEGACY}} 本平台暂时没有新版或不提供，沿用 ChinaTextbook 的现行版。
-- **连着课标**：{{KEBIAO_COUNT}} 本链到 kebiao.org，能看每一课对应的课标。
-
-## 详细目录
-
-{{OLD_ANCHORS}}
-
-每本书的页数、大小，以及课标对应、平台原页（有的话），都在学科页里：从[快速找书](#快速找书)的「按学科」点进去，或者在找书表格里点学科名。
-
-## 更新
-
-国家平台出了新修订的教材，我会把对应的书换掉，旧版留在 Git 历史里。
+<a name="版本与来源"></a>
+<a name="来源与版权"></a>
 
 <details>
-<summary>给开发者</summary>
+<summary><b>版本、来源与版权说明</b></summary>
 
-- `catalog.json`：给程序读的完整目录。学段、学科、年级、册次、版本、是不是修订版、页数、字节数、SHA-256、平台 MD5、平台原页和 kebiao.org 链接都在里面；拆分的书还列了每一段和整本的下载地址。
-- `SHA256SUMS.txt`：每本书的 SHA-256 和路径。
-- `python3 scripts/check_updates.py`：对照平台公开的教材清单，查带 ⏳ 的书平台上是不是已经有同一出版社的修订版，以及平台在这次整理之后有没有又更新过哪本书。
-- 这份 README 和各文件夹里的 README 都由 `scripts/build_from_kebiao.py` 按 `scripts/` 里的模板生成，改文字请改模板。
+| 目录标记 | 册数 | 含义 |
+|---|---:|---|
+| 无附注 | {{NEW}} | 按 2022 年版课标修订 |
+| 现行 | {{CURRENT}} | 整理时平台尚未提供对应修订版 |
+| 图册 | {{ATLAS}} | 配套地理图册，平台未提供 |
+
+**文件来源**　{{SOURCE_COUNTS}}。感谢 [TapXWorld/ChinaTextbook](https://github.com/TapXWorld/ChinaTextbook) 的整理。本库聚焦义务教育，逐册记录版本与修订状态。
+
+**怎样核对**　按本库记录，{{PLATFORM}} 册与[国家中小学智慧教育平台](https://basic.smartedu.cn/tchMaterial)的文件校验值一致，学科书单提供「平台原页」。逐册来源、校验值和下载路径见 [catalog.json](catalog.json)。
+
+本项目由个人整理，供学习和备课使用。教材版权归各权利人所有，请勿商用。如需反馈版权问题，请[联系维护者](https://github.com/NBrangerF/China-Textbook-New/issues)，注明书名和相关链接。请勿在公开留言中填写私人联系方式或提交身份证明。
 
 </details>
 
-## 一起完善
+<a name="更新"></a>
 
-- 发现错版、缺页、链接打不开，或者想要北师大、沪教、青岛这些版本，[提个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我。
-- 觉得有用，点个 ⭐ Star，或者把这份书单发给同事。
+<details>
+<summary><b>更新记录与开发者资料</b></summary>
 
-## 来源与版权
+重新生成目录时会记录新增教材和同版本的修订情况。旧版可在 [Git 历史](https://github.com/NBrangerF/China-Textbook-New/commits/main/)中查找。
 
-- 教材的著作权属于各出版社和编写者。我做的只是把国家中小学智慧教育平台免费提供的文件（平台暂时没有的少数几本，沿用 ChinaTextbook 的版本）整理到一起，方便老师、学生和家长学习、备课。请不要拿去商用。
-- 如果你是权利人，觉得哪本书不该放在这里，[开个 Issue](https://github.com/NBrangerF/China-Textbook-New/issues) 告诉我，我会尽快处理。
+- [catalog.json](catalog.json) 记录学段、学科、年级、册次、版本、修订状态、文件来源、页数、字节数和 SHA-256，以及可用的平台原页、课标对应、分段和下载地址。
+- 更新教材时，完整构建或 `--from-catalog` 会对比前后两份目录。若有新增或换成修订版，请一并提交生成的 `docs/latest-changes.json`。仅重排文档不会刷新这条动态。
+- [check_updates.py](scripts/check_updates.py) 可检查国家平台的教材更新。
+- 首页、年级、学段和学科书单由 [scripts](scripts) 下的模板和生成脚本维护。修改模板后，在完整的文档工作区运行 `python3 scripts/build_from_kebiao.py --index-only`，无需下载 PDF。此命令会重写目录页。
 
-## English
+</details>
 
-Textbook PDFs for China's compulsory education (grades 1–9), sorted by grade and subject. Since autumn 2024 these books have been switching to new editions revised for the 2022 curriculum standards; this repo collects the new ones.
+<a name="english"></a>
 
-- {{TOTAL}} PDFs, {{NEW}} of them already revised (✅). The rest (⏳) are current printings: {{CURRENT}} not yet revised on the platform (they will be swapped when it is), and {{ATLAS}} atlases the platform does not offer.
-- {{PLATFORM}} match the file checksums published by the [National Smart Education Platform](https://basic.smartedu.cn/tchMaterial); the other {{LEGACY}} are marked with their source.
-- {{KEBIAO_COUNT}} of them have a page on [kebiao.org](https://www.kebiao.org), which maps each lesson to the curriculum points it teaches and lets you read the book online.
+<details>
+<summary><b>English · Grades 1–9</b></summary>
 
-Browse by folder: [小学 (grades 1–6)](小学) · [初中 (grades 7–9, plus grade 6 in the four-year program)](初中)
+Textbook PDFs for grades 1–9 in China. Choose a [grade](#年级导航) or browse [primary school](小学) and [junior secondary school](初中). Some four-year junior secondary programs start in grade 6.
+
+Check the edition against your book cover. 上册 and 下册 mean volumes 1 and 2. 全一册 means a single volume. ↓ downloads the full PDF directly. Volumes without a 现行 or 图册 label follow the 2022 curriculum standards. 现行 marks earlier editions and 图册 marks companion atlases.
+
+</details>
+
+<p align="center">
+  <sub>目录更新于 {{DATE}} · <a href="#快速找书">回到年级书单 ↑</a></sub>
+</p>
